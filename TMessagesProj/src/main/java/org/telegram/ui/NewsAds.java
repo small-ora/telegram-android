@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.browser.Browser;
@@ -175,6 +176,9 @@ public class NewsAds {
     // MARK: settings
 
     public static int getDesign() {
+        // [patch G2] 自用构建：永久关闭 News feed 赞助帖（上游 13.4.1 新增的广告面）。
+        // 返回 DESIGN_OFF 后 NewsActivity 不再请求 feed.getSponsoredMessages，也不会渲染广告行。
+        if (BuildVars.HIDE_SPONSORED) return DESIGN_OFF;
         // The feed's ads wear Post only; Card and Banner stay in the code, out of the menu.
         return DESIGN_POST;
     }

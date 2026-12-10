@@ -1,4 +1,4 @@
-From 4ac27f8b0f64778c32efd57214dd2616f572fe9e Mon Sep 17 00:00:00 2001
+From d9d5ef3a10a33e5e8c535c4da79c6650b66e3119 Mon Sep 17 00:00:00 2001
 From: dsh-agent <agent@local>
 Date: Mon, 2 Nov 2026 10:57:13 +0800
 Subject: [PATCH 4/4] =?UTF-8?q?fix(login):=20=E4=BF=AE=E6=AD=A3=E4=BA=8C?=
@@ -23,10 +23,10 @@ Content-Transfer-Encoding: 8bit
  1 file changed, 48 insertions(+), 9 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-index 12264a17d..78427f24f 100644
+index 5d96ee036..c891859ce 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -10748,6 +10748,11 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -10755,6 +10755,11 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  | ConnectionsManager.RequestFlagWithoutLogin
                  | ConnectionsManager.RequestFlagTryDifferentDc
                  | ConnectionsManager.RequestFlagEnableUnauthorized;
@@ -38,7 +38,7 @@ index 12264a17d..78427f24f 100644
  
          private final ImageView qrImageView;
          private final TextView titleView;
-@@ -10790,7 +10795,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -10797,7 +10802,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              qrContainer.setBackground(qrBackground);
              final int qrPadding = AndroidUtilities.dp(12);
              qrContainer.setPadding(qrPadding, qrPadding, qrPadding, qrPadding);
@@ -48,7 +48,7 @@ index 12264a17d..78427f24f 100644
  
              qrImageView = new ImageView(context);
              qrImageView.setScaleType(ImageView.ScaleType.FIT_XY);
-@@ -10917,13 +10923,15 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -10924,13 +10930,15 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
  
          private void handleLoginTokenResponse(TLObject response, TLRPC.TL_error error) {
              if (error != null) {
@@ -65,7 +65,7 @@ index 12264a17d..78427f24f 100644
              if (response instanceof TLRPC.TL_auth_loginToken) {
                  TLRPC.TL_auth_loginToken loginToken = (TLRPC.TL_auth_loginToken) response;
                  retryCount = 0;
-@@ -10931,8 +10939,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -10938,8 +10946,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  setStatus(getString(R.string.LoginQrWaiting));
                  scheduleNextPoll(QR_POLL_INTERVAL);
              } else if (response instanceof TLRPC.TL_auth_loginTokenMigrateTo) {
@@ -76,7 +76,7 @@ index 12264a17d..78427f24f 100644
                  stopPolling();
                  onQrLoginSuccess(((TLRPC.TL_auth_loginTokenSuccess) response).authorization);
              } else {
-@@ -10980,11 +10990,21 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -10987,11 +10997,21 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                      return;
                  }
                  if (error != null) {
@@ -100,7 +100,7 @@ index 12264a17d..78427f24f 100644
                      retryCount = 0;
                      showQrCode(((TLRPC.TL_auth_loginToken) response).token);
                      setStatus(getString(R.string.LoginQrWaiting));
-@@ -10995,7 +11015,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -11002,7 +11022,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  } else {
                      onPollError(null);
                  }
@@ -109,7 +109,7 @@ index 12264a17d..78427f24f 100644
          }
  
          private void onQrLoginSuccess(TLRPC.auth_Authorization authorization) {
-@@ -11011,10 +11031,18 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -11018,10 +11038,18 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              }
          }
  
@@ -130,7 +130,7 @@ index 12264a17d..78427f24f 100644
                  currentRequestId = -1;
                  if (!polling || destroyed || getParentActivity() == null) {
                      return;
-@@ -11030,7 +11058,12 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -11037,7 +11065,12 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  } else {
                      setStatus(getString(R.string.LoginQrFailed));
                  }
@@ -144,7 +144,7 @@ index 12264a17d..78427f24f 100644
          }
  
          private void onPollError(String text) {
-@@ -11047,10 +11080,16 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -11054,10 +11087,16 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  }
                  delay = Math.max(QR_POLL_INTERVAL, Math.min(seconds * 1000L, 60000L));
              }

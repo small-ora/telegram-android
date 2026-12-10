@@ -8,9 +8,9 @@
 | 项 | 值 |
 |---|---|
 | 上游项目 | `https://github.com/DrKLO/Telegram`（Telegram Android 官方源码） |
-| 上游版本 | **13.2.2**（提交 `21f7d109`，`update to 13.2.2 (7303)`）；改动初版基于 13.1.1（`3de37c8`） |
+| 上游版本 | **13.4.6**（提交 `4a0740dc2`，`update to 13.4.6 (7421)`）；改动初版基于 13.1.1（`3de37c8`） |
 | 许可证 | GNU GPL v2（见仓库根 `LICENSE`） |
-| 修改日期 | 2026-11-02（初版改动）；2026-11-11（rebase 同步到官方 13.2.1）；2026-11-13（rebase 同步到官方 13.2.2） |
+| 修改日期 | 2026-11-02（初版改动）；2026-11-11（rebase 同步到官方 13.2.1）；2026-11-13（rebase 同步到官方 13.2.2）；2026-12-10（rebase 同步到官方 13.4.6） |
 | 修改性质 | 个人自用分支：登录方式与广告展示两处功能修改，不改变服务端/协议之外的行为 |
 | 分发说明 | 分发本项目的二进制（APK）时须同时提供本源码仓库；不得使用「Telegram」名称/官方图标暗示官方身份 |
 
@@ -19,20 +19,20 @@
 
 ## 1. 修改清单
 
-分支：`feat/no-sms-login-no-ads`，共 4 个代码提交（rebase 后为 `21f7d109..HEAD`；提交号因 rebase 重写，内容等价）。
+分支：`feat/no-sms-login-no-ads`，共 4 个代码提交（rebase 后为 `4a0740dc2..HEAD`；提交号因 rebase 重写，内容等价）。
 
 | # | 提交 | 主题 | 修改文件 |
 |---|---|---|---|
-| 1 | `e1da1f8a5` | 去广告：频道/Bot 内赞助消息 + 搜索推荐频道 | `BuildVars.java`、`MessagesController.java`、`ChatActivity.java`、`DialogsSearchAdapter.java` |
-| 2 | `090962caf` | 去广告：视频/图片查看器贴片 | `video/VideoAds.java` |
-| 3 | `cd0537e81` | 新增扫码登录（新设备侧） | `LoginActivity.java`、`res/values/strings.xml` |
-| 4 | `4ac27f8b0` | 二维码页尺寸修复 + 扫码链路错误日志 | `LoginActivity.java` |
+| 1 | `a03eaa004` | 去广告：频道/Bot 内赞助消息 + 搜索推荐频道 | `BuildVars.java`、`MessagesController.java`、`ChatActivity.java`、`DialogsSearchAdapter.java` |
+| 2 | `c53ddc968` | 去广告：视频/图片查看器贴片 | `video/VideoAds.java` |
+| 3 | `362b96643` | 新增扫码登录（新设备侧） | `LoginActivity.java`、`res/values/strings.xml` |
+| 4 | `d9d5ef3a1` | 二维码页尺寸修复 + 扫码链路错误日志 | `LoginActivity.java` |
 
 查看完整差异（只看代码路径，排除上游同步本身）：
 
 ```bash
-git diff 21f7d109..HEAD --stat -- TMessagesProj TMessagesProj_App
-git diff 21f7d109..HEAD -- TMessagesProj TMessagesProj_App
+git diff 4a0740dc2..HEAD --stat -- TMessagesProj TMessagesProj_App
+git diff 4a0740dc2..HEAD -- TMessagesProj TMessagesProj_App
 git show <commit>
 ```
 
@@ -57,17 +57,18 @@ public static final boolean HIDE_SPONSORED = true;
 - 改为 `false` 即恢复官方广告行为（无需改动其他文件）；
 - 该开关是 `final` 常量，修改后需重新编译。
 
-### 2.1 与上游 13.2.2 的关系（2026-11-13 同步后）
+### 2.1 与上游 13.4.6 的关系（2026-12-10 同步后）
 
 - 上游 13.2.1 新增了官方「按会话隐藏赞助消息」开关（`ChatActivity.OPTION_HIDE_SPONSORED_MESSAGE`）
   与主题系统 `ThemeBind`；本项目 `HIDE_SPONSORED` 仍是**全局强制**开关，二者不冲突。
-- 同步方式为 rebase 到 `upstream/master`：13.2.1（`7be672e`，2026-11-11）时仅 1 处 import 冲突
-  （上游 FPNV vs 本项目 zxing），按「保留双方」解决；13.2.2（`21f7d109`，2026-11-13）无冲突，
-  16 个本地提交全部重放成功。扫码登录/去广告逻辑未改写。
-- 13.2.2 起 `TMessagesProj/jni/twidget/{twidget,widget-sandbox}` 由源码目录改为 git submodule，
-  native 构建通过 CMake target 引用；同步后需 `git submodule sync --recursive && git submodule update --init --recursive`。
-- 验证：13.2.2 上 `compileAfatReleaseJavaWithJavac` 退出码 0；CI 构建与 Release 见
-  `docs/evidence/INSTALL-TESTONLY-FIX-20261113.md`、`docs/evidence/UPGRADE-13.2.1-20261111.md`。
+- 同步方式为 rebase 到 `upstream/master`：本次跨越 13.3.x / 13.4.x（`4a0740dc2`，13.4.6 / 7421），
+  21 个本地提交全部重放成功、**无冲突**；`LoginActivity.java` 的扫码页与 7 个代码改动文件均按原 hunk 应用，
+  扫码登录/去广告逻辑未改写。合计差异仍为 7 个文件、`+437/−5`。
+- 上游 13.4.x 把更多 native 依赖改为 git submodule（`jni/voip/webrtc`、`jni/mtproto-engine`、
+  `jni/third_party/sqlite` 等，共 28 个）；同步后必须执行
+  `git submodule sync --recursive && git submodule update --init --recursive`。
+- 构建工具链随上游升级为 **AGP 9.5.2 + Gradle 9.9.2**（JDK 17 / SDK 36 / NDK 27.2 / CMake 3.22.1 不变）。
+- 验证：CI 构建与 Release 见 `docs/evidence/UPGRADE-13.4.6-20261210.md`。
 
 ## 3. 改动二：扫码登录（新设备侧）
 
@@ -112,7 +113,7 @@ grep -n 'VIEW_QR\|exportLoginToken\|LoginActivityQrView' \
   TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java | head
 
 # 相对基线的完整差异（只看代码路径：应为 7 个文件、+437/−5）
-git diff 21f7d109..HEAD --stat -- TMessagesProj TMessagesProj_App
+git diff 4a0740dc2..HEAD --stat -- TMessagesProj TMessagesProj_App
 ```
 
 ## 6. 相关文档

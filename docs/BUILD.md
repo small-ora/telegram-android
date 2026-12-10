@@ -12,7 +12,7 @@
 | build-tools | 36.0.0 | |
 | NDK | 27.2.12479018 | 编译 native 部分 |
 | CMake | 3.22.1 | |
-| Gradle | 8.13（wrapper 自带，首次构建自动下载） | 无需预装 |
+| Gradle | 9.9.2（wrapper 自带，首次构建自动下载；AGP 9.5.2 要求 ≥9.6） | 无需预装 |
 | 系统内存 | 建议 ≥ 8 GB 可用；`-Xmx4g` | 首次编译 native 较慢 |
 | 磁盘 | 源码 + 构建缓存约 15–20 GB | |
 
@@ -110,7 +110,7 @@ ls -lh TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
 
 | 方式 | 操作 | 结果 |
 |---|---|---|
-| 发版（推荐） | `git tag v13.2.2 && git push origin v13.2.2` | 构建 + 创建 Release + 上传 APK 与 sha256 |
+| 发版（推荐） | `git tag v13.4.6 && git push origin v13.4.6` | 构建 + 创建 Release + 上传 APK 与 sha256 |
 | 只构建 | Actions → Build signed APK → Run workflow | 仅构建，产物在该次 run 的 Artifacts |
 
 CI 使用的工具链与本地一致（JDK 17 / SDK 36 / build-tools 36.0.0 / NDK 27.2 / CMake 3.22.1），
@@ -130,6 +130,6 @@ CI 在构建后强制校验（不通过则不发 Release）：
 ## 7. 可复现性说明
 
 - 仓库不包含 `artifacts/`（APK 产物）与构建缓存；构建产物由源码 + 固定工具链重新生成。
-- 上游版本固定为 13.2.2（`21f7d109`），升级流程见 `docs/UPSTREAM-SYNC.md`。
-  13.2.2 起 `TMessagesProj/jni/twidget/{twidget,widget-sandbox}` 变为 git submodule，
+- 上游版本固定为 13.4.6（`4a0740dc2`，AGP 9.5.2 / Gradle 9.9.2），升级流程见 `docs/UPSTREAM-SYNC.md`。
+  上游 13.4.x 起 native 依赖大量改为 git submodule（共 28 个，含 `jni/voip/webrtc`、`jni/mtproto-engine`），
   首次同步后必须执行 `git submodule sync --recursive && git submodule update --init --recursive`。

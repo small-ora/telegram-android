@@ -1,4 +1,4 @@
-From 090962cafe33daed812c5591d0b3f8f8e9499bff Mon Sep 17 00:00:00 2001
+From c53ddc968330389742bed668cb42da627d3e849d Mon Sep 17 00:00:00 2001
 From: dsh-agent <agent@local>
 Date: Mon, 2 Nov 2026 09:40:53 +0800
 Subject: [PATCH 2/4] =?UTF-8?q?feat(ads):=20=E5=85=B3=E9=97=AD=E8=A7=86?=
@@ -18,7 +18,7 @@ Content-Transfer-Encoding: 8bit
  1 file changed, 4 insertions(+)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
-index c9dce56d3..8df81f09b 100644
+index d3f942b01..1d34b7815 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/VideoAds.java
 @@ -196,6 +196,10 @@ public static VideoAds make(

@@ -1,6 +1,6 @@
 # 同步官方 13.4.6 记录（2026-12-10）
 
-> 状态：**进行中**（代码同步完成；CI 构建与发布结果待补）
+> 状态：**完成**（代码同步 / CI 构建 / Release 校验通过；真机冒烟因设备离线未执行，见 §6）
 > 结论先行：`feat/no-sms-login-no-ads` 已 rebase 到官方 `4a0740dc2`（13.4.6 / 7421），
 > 21 个本地提交全部重放成功、无冲突。独立审查发现上游 13.4.1 新增的 News feed 赞助帖未覆盖，
 > 已补 `0e506f2c8`；最终 8 个文件、`+441/−5`。本次发版目标 `v13.4.6`。
@@ -17,7 +17,7 @@
 
 跨版本：13.3.0、13.3.1、13.4.0–13.4.6 共 12 个上游提交（含 3 个 `update submodules`）。
 
-## 2. 同步过程（rebase，保留 4 个代码提交）
+## 2. 同步过程（rebase，保留原有 4 个代码提交 + 1 个审查补丁）
 
 ```bash
 git fetch upstream --tags --prune        # upstream/master = 4a0740dc2
@@ -74,19 +74,40 @@ CI 工作流仍使用 JDK 17 + SDK 36 + build-tools 36.0.0 + NDK 27.2 + CMake 3.
 
 本机 `/` 仅剩约 1 GB（`df -h`：62G 已用 58G），而初始化 28 个 submodule + native 构建约需 15–20 GB，
 因此本次**跳过本地构建**，以 CI 构建作为等价构建门禁（CI 与本地使用同一套工具链与签名文件）。
-偏差影响：本地无法在推送前发现编译错误，若 CI 失败需修复后重新打 tag。
+偏差影响：本地无法在推送前发现编译错误；实际 CI 两次构建均通过（见 §5）。
 
-## 5. CI 构建与发布（待补）
+## 5. CI 构建与发布
 
 | 项 | 结果 |
 |---|---|
-| workflow | `Build signed APK`（`.github/workflows/build-apk.yml`） |
-| 触发 | 推送 tag `v13.4.6` |
-| run | _待 CI 完成后补链接与结论_ |
-| 门禁 | testOnly / 签名 SHA-256 / versionCode=7421×10+9=74219 |
-| Release | _待补_ |
+| workflow | `Build signed APK`（`.github/workflows/build-apk.yml`，id 414487948） |
+| 预演 run | [48486708496](https://github.com/small-ora/telegram-android/actions/runs/48486708496)（`workflow_dispatch`，分支，45f4ecdc3）→ **success**，仅上传 Artifacts、不建 Release |
+| 发布 run | [48489405605](https://github.com/small-ora/telegram-android/actions/runs/48489405605)（push tag `v13.4.6`，32244c1dd）→ **success**（06:41–07:13 UTC，约 32 分钟） |
+| Release | <https://github.com/small-ora/telegram-android/releases/tag/v13.4.6> |
 
-## 6. 回滚
+CI 门禁（构建日志 + 本地产物复核，均通过）：
+
+| 校验 | 结果 |
+|---|---|
+| `android:testOnly` | 无该属性（`aapt2 dump xmltree` 无匹配），手机可直接安装 |
+| 签名证书 SHA-256 | `a08d7dc323ddf71ef3201944397e0d3cce7d40847263e11f328b68bbe19229ab`（与历史 Release 一致，可覆盖升级） |
+| versionCode / versionName | `74219` / `13.4.6`（=7421×10+9，afat 风味） |
+| minSdk / targetSdk / compileSdk | 23 / 36 / 36 |
+| 产物 | `tg-client-13.4.6-7421-arm64-release.apk`，47,080,549 字节 |
+| SHA-256 | `fb2aa40b451f487ee7cad933657212c8f65596409c2424bd27cb7ccd5ca3cfc6`（下载后 `sha256sum -c` 通过） |
+| ABI | 主库 `libtmessages.49.so` 仅 arm64-v8a（34.9 MB）；其余 ABI 只有小的辅助 so（与历史包一致） |
+
+本次工具链实测：AGP 9.5.2 + Gradle 9.9.2 + JDK 17 + SDK 36 + build-tools 36.0.0 + NDK 27.2.12479018 +
+CMake 3.22.1，`-Pandroid.injected.build.abi=arm64-v8a` 与 `-Pandroid.injected.testOnly=false` 在 AGP 9 下仍生效
+（产物 45–47 MB、无 testOnly）。
+
+## 6. 真机冒烟：未执行（设备离线）
+
+`adb-connect` 多次返回「未找到设备」（无线调试未开启 / 不在同一网络）。本次未做真机安装与扫码/去广告冒烟；
+建议拿到设备后按 `docs/UPSTREAM-SYNC.md` §2.2 补做：覆盖安装（同签名）、扫码登录（含 2FA）、
+News tab 无广告、频道/搜索无赞助内容、视频查看器无贴片。发布判定以 CI 门禁 + 产物复核为准。
+
+## 7. 回滚
 
 ```bash
 git reset --hard backup/pre-sync-20261210-1416   # 本地放弃本次同步

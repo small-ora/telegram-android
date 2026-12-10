@@ -12,18 +12,19 @@
 ## 当前状态
 
 - 上游基线：`DrKLO/Telegram` 13.4.6（commit `4a0740dc2`，2026-12-08，已同步；上一版基线 13.2.2 `21f7d109`），升级方式见 [docs/UPSTREAM-SYNC.md](docs/UPSTREAM-SYNC.md)；
-- 改动分支：`feat/no-sms-login-no-ads`（4 个代码 commit，均为小范围改动）；
-- 构建：本地 Java 编译（退出码 0）与 GitHub Actions 的 release 构建均通过（afat 风味；JDK 17 + SDK 36 + NDK 27.2）；证据见 [docs/evidence/](docs/evidence/)；
+- 改动分支：`feat/no-sms-login-no-ads`（5 个代码 commit，均为小范围改动）；
+- 构建：13.2.2 时本地 Java 编译与 GitHub Actions release 构建均已通过；13.4.6 的构建与发布证据见 [docs/evidence/UPGRADE-13.4.6-20261210.md](docs/evidence/UPGRADE-13.4.6-20261210.md)（afat 风味；JDK 17 + SDK 36 + NDK 27.2）；
 - 真机：扫码登录（含 2FA）、去广告已验证通过，记录见 [docs/evidence/S7-realtime-validation.md](docs/evidence/S7-realtime-validation.md)。
 
 ## 本分支的改动
 
 | 提交 | 内容 | 涉及文件 |
 |---|---|---|
-| `e1da1f8a5` | 去广告（频道/Bot 赞助消息 + 搜索推荐频道） | `BuildVars`、`MessagesController`、`ChatActivity`、`DialogsSearchAdapter` |
-| `090962caf` | 去广告（视频/图片查看器贴片） | `video/VideoAds.java` |
-| `cd0537e81` | 扫码登录（二维码页、轮询、DC 迁移、2FA 衔接） | `LoginActivity`、`res/values/strings.xml` |
-| `4ac27f8b0` | 二维码页尺寸修复 + 扫码链路错误日志 | `LoginActivity` |
+| `a03eaa004` | 去广告（频道/Bot 赞助消息 + 搜索推荐频道） | `BuildVars`、`MessagesController`、`ChatActivity`、`DialogsSearchAdapter` |
+| `c53ddc968` | 去广告（视频/图片查看器贴片） | `video/VideoAds.java` |
+| `362b96643` | 扫码登录（二维码页、轮询、DC 迁移、2FA 衔接） | `LoginActivity`、`res/values/strings.xml` |
+| `d9d5ef3a1` | 二维码页尺寸修复 + 扫码链路错误日志 | `LoginActivity` |
+| `0e506f2c8` | 去广告（13.4.x 新增 News feed 赞助帖） | `ui/NewsAds.java` |
 
 设计、代码定位与验证过程见 [docs/spec/](docs/spec/) 与 [docs/recon/](docs/recon/)；
 GPL 要求的修改记录见 [docs/MODIFICATIONS.md](docs/MODIFICATIONS.md)。

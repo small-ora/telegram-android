@@ -19,7 +19,7 @@
 
 ## 1. 修改清单
 
-分支：`feat/no-sms-login-no-ads`，共 4 个代码提交（rebase 后为 `4a0740dc2..HEAD`；提交号因 rebase 重写，内容等价）。
+分支：`feat/no-sms-login-no-ads`，共 5 个代码提交（rebase 后为 `4a0740dc2..HEAD`；提交号因 rebase 重写，内容等价）。
 
 | # | 提交 | 主题 | 修改文件 |
 |---|---|---|---|
@@ -27,6 +27,7 @@
 | 2 | `c53ddc968` | 去广告：视频/图片查看器贴片 | `video/VideoAds.java` |
 | 3 | `362b96643` | 新增扫码登录（新设备侧） | `LoginActivity.java`、`res/values/strings.xml` |
 | 4 | `d9d5ef3a1` | 二维码页尺寸修复 + 扫码链路错误日志 | `LoginActivity.java` |
+| 5 | `0e506f2c8` | 去广告：13.4.x 新增 News feed 赞助帖 | `ui/NewsAds.java` |
 
 查看完整差异（只看代码路径，排除上游同步本身）：
 
@@ -46,6 +47,7 @@ git show <commit>
 | 频道 / Bot 内赞助消息渲染 | `ChatActivity.addSponsoredMessages()` | 开关为真时直接 return，不插入广告消息 |
 | 会话搜索推荐频道 | `DialogsSearchAdapter` 搜索逻辑 | 开关为真时不发 `contacts.getSponsoredPeers` |
 | 视频/图片查看器贴片 | `video/VideoAds.java` | 开关为真时短路 |
+| News feed 赞助帖（13.4.1 新增） | `ui/NewsAds.getDesign()` | 开关为真时返回 `DESIGN_OFF`，`NewsActivity` 不请求 `feed.getSponsoredMessages`、不渲染广告行 |
 
 **总开关**：`TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java`
 
@@ -62,8 +64,11 @@ public static final boolean HIDE_SPONSORED = true;
 - 上游 13.2.1 新增了官方「按会话隐藏赞助消息」开关（`ChatActivity.OPTION_HIDE_SPONSORED_MESSAGE`）
   与主题系统 `ThemeBind`；本项目 `HIDE_SPONSORED` 仍是**全局强制**开关，二者不冲突。
 - 同步方式为 rebase 到 `upstream/master`：本次跨越 13.3.x / 13.4.x（`4a0740dc2`，13.4.6 / 7421），
-  21 个本地提交全部重放成功、**无冲突**；`LoginActivity.java` 的扫码页与 7 个代码改动文件均按原 hunk 应用，
-  扫码登录/去广告逻辑未改写。合计差异仍为 7 个文件、`+437/−5`。
+  21 个本地提交全部重放成功、**无冲突**；`LoginActivity.java` 的扫码页与原 7 个代码改动文件均按原 hunk 应用，
+  扫码登录/去广告逻辑未改写。
+- 独立审查发现一处**新广告面**：上游 13.4.1 新增 News feed 赞助帖（`NewsAds`/`FeedAdCell`，
+  `feed.getSponsoredMessages`）。已补提交 `0e506f2c8`，让 `NewsAds.getDesign()` 在 `HIDE_SPONSORED` 下返回
+  `DESIGN_OFF`。最终差异为 8 个文件、`+441/−5`。
 - 上游 13.4.x 把更多 native 依赖改为 git submodule（`jni/voip/webrtc`、`jni/mtproto-engine`、
   `jni/third_party/sqlite` 等，共 28 个）；同步后必须执行
   `git submodule sync --recursive && git submodule update --init --recursive`。
@@ -112,7 +117,7 @@ grep -n 'HIDE_SPONSORED' TMessagesProj/src/main/java/org/telegram/messenger/Buil
 grep -n 'VIEW_QR\|exportLoginToken\|LoginActivityQrView' \
   TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java | head
 
-# 相对基线的完整差异（只看代码路径：应为 7 个文件、+437/−5）
+# 相对基线的完整差异（只看代码路径：应为 8 个文件、+441/−5）
 git diff 4a0740dc2..HEAD --stat -- TMessagesProj TMessagesProj_App
 ```
 

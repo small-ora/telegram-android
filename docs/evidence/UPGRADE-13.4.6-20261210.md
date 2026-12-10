@@ -2,7 +2,8 @@
 
 > 状态：**进行中**（代码同步完成；CI 构建与发布结果待补）
 > 结论先行：`feat/no-sms-login-no-ads` 已 rebase 到官方 `4a0740dc2`（13.4.6 / 7421），
-> 21 个本地提交全部重放成功、无冲突；7 个改动文件仍为 `+437/−5`。本次发版目标 `v13.4.6`。
+> 21 个本地提交全部重放成功、无冲突。独立审查发现上游 13.4.1 新增的 News feed 赞助帖未覆盖，
+> 已补 `0e506f2c8`；最终 8 个文件、`+441/−5`。本次发版目标 `v13.4.6`。
 
 ## 1. 勘察与目标
 
@@ -41,7 +42,20 @@ $ git diff --stat 4a0740dc2..HEAD -- TMessagesProj TMessagesProj_App
  7 files changed, 437 insertions(+), 5 deletions(-)
 ```
 
-- `patches/` 已按新基线重新导出（`./scripts/export-patches.sh`，4 个补丁，`git am` 可重放）。
+- `patches/` 已按新基线重新导出（`./scripts/export-patches.sh`，5 个补丁，`git am` 可重放）。
+
+### 2.1 独立审查与补丁（reviewer，fresh）
+
+审查对象 `4a0740dc2..HEAD`（fresh subagent，未参与实现），结论：**无编译阻断**；1×P1 + 2×P2：
+
+| 级别 | 问题 | 处置 |
+|---|---|---|
+| P1 | 上游 13.4.1 新增 News feed 赞助帖（`NewsAds.Queue.load()` 无条件请求 `feed.getSponsoredMessages`，`NewsActivity.requestAds()/placeAds()` 无广告开关判断），rebase 后 News tab 会重新出广告 | **已修**：`0e506f2c8` 让 `NewsAds.getDesign()` 在 `HIDE_SPONSORED` 下返回 `DESIGN_OFF`，请求与渲染一起短路 |
+| P2 | QR 轮询请求带 `RequestFlagTryDifferentDc`，弱网单次 >30s 时 native 会随机切主 DC，可能作废正在展示的二维码 | 记录不改（预存在行为，13.2.2 真机验证通过；DC 迁移已有显式 `loginTokenMigrateTo → importLoginToken` 路径） |
+| P2 | 扫码 2FA 进云密码页前未调用 `TwoStepVerificationActivity.canHandleCurrentPassword()`，未知 KDF 时会停在 spinner | 记录不改（仅服务端下发未知 KDF 时触发；后续可单独修） |
+
+审查同时核对了新增代码引用的 13.4.6 符号（`ConnectionsManager` 常量/`sendRequest`、`TL_auth_*`、`SlideView`、
+`Theme`、`TelegramQRCodeWriter`）均存在；versionCode 门禁 `7421×10+9=74219` 与 `TelegramBuildAppPlugin` 一致。
 
 ## 3. 上游带来的构建变化
 
